@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Property Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --primary-blue: #3b82f6;
+            --deep-blue:    #2563eb;
+            --light-blue-bg:#eff6ff;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top right, #dbeafe, var(--light-blue-bg));
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 2.5rem 1rem;
+            margin: 0;
+        }
+
+        .register-card {
+            width: 100%;
+            max-width: 520px;
+            border: none;
+            border-radius: 24px;
+            background: white;
+            box-shadow: 0 20px 40px rgba(37, 99, 235, 0.1);
+            overflow: hidden;
+        }
+
+        .brand-header {
+            background: var(--primary-blue);
+            padding: 2.5rem 2rem;
+            text-align: center;
+            color: white;
+        }
+
+        .brand-logo { font-size: 2.5rem; margin-bottom: 0.4rem; }
+
+        /* ── Form controls ── */
+        .form-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 0.35rem;
+        }
+
+        .form-control,
+        .form-select {
+            padding: 0.72rem 1rem;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            border-color: var(--primary-blue);
+            background-color: white;
+        }
+
+        /* Input with left icon */
+        .input-wrap { position: relative; }
+        .input-wrap .field-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .input-wrap .form-control,
+        .input-wrap .form-select { padding-left: 2.6rem; }
+
+        /* Password eye toggle */
+        .toggle-password {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            z-index: 10;
+            padding: 0;
+            line-height: 1;
+        }
+        .toggle-password:hover { color: var(--primary-blue); }
+        .input-wrap .form-control.has-toggle { padding-right: 2.6rem; }
+
+        /* Role-specific panels */
+        .extra-panel {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 1.25rem;
+        }
+        .extra-panel .panel-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #334155;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        /* Alerts */
+        .alert { border-radius: 12px; border: none; font-size: 0.88rem; }
+        .alert-danger  { background: #fef2f2; color: #991b1b; }
+        .alert-success { background: #f0fdf4; color: #166534; }
+
+        /* Submit */
+        .btn-register {
+            background: var(--primary-blue);
+            color: white;
+            padding: 0.8rem;
+            border-radius: 12px;
+            font-weight: 600;
+            border: none;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        .btn-register:hover {
+            background: var(--deep-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+            color: white;
+        }
+        .btn-register:active { transform: translateY(0); }
+        .btn-register .spinner-border { width: 1rem; height: 1rem; border-width: 2px; }
+
+        /* Step indicator */
+        .step-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px; height: 24px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-right: 0.5rem;
+            flex-shrink: 0;
+        }
+        .section-title {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="register-card">
+
+    <!-- Brand Header -->
+    <div class="brand-header">
+        <div class="brand-logo"><i class="bi bi-houses-fill"></i></div>
+        <h3 class="fw-bold mb-1">Create Account</h3>
+        <p class="text-white-50 mb-0">Join the Property Portal today</p>
+    </div>
+
+    <div class="p-4 p-md-5">
+
+        <!--
+            Flash attribute from redirectAttributes.addFlashAttribute("error", ...)
+            in registerUser() — shown when email already exists.
+        -->
+        <div th:if="${error}" class="alert alert-danger d-flex align-items-center mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2 flex-shrink-0"></i>
+            <span th:text="${error}"></span>
+        </div>
+
+        <!--
+            Flash attribute from redirectAttributes.addFlashAttribute("success", ...)
+            redirected from /login after successful registration.
+            (Kept here defensively in case of future flow changes.)
+        -->
+        <div th:if="${success}" class="alert alert-success d-flex align-items-center mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2 flex-shrink-0"></i>
+            <span th:text="${success}"></span>
+        </div>
+
+        <!--
+            POST /register → @PostMapping("/register") in UserController
+            Controller reads: name, nic, email, phone, address, password, role
+            All name attributes below MUST match @RequestParam names exactly.
+
+            Note: sellerType, companyName, registrationNumber, budgetMin, budgetMax,
+            preferredLocation are NOT in the current @PostMapping — they are included
+            here for future use / if you extend the controller. They are harmlessly
+            ignored by Spring MVC if not declared as @RequestParam.
+        -->
+        <form th:action="@{/register}" method="post" id="registerForm" novalidate>
+
+            <!-- CSRF token (injected automatically when Spring Security is active) -->
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+
+            <!-- ── Section 1: Role ── -->
+            <div class="section-title">
+                <span class="step-badge">1</span> Account Type
+            </div>
+
+            <div class="mb-4">
+                <label for="roleSelect" class="form-label">Register As</label>
+                <div class="input-wrap">
+                    <i class="bi bi-person-badge field-icon"></i>
+                    <!--
+                        name="role" → @RequestParam String role
+                        Values "CUSTOMER" / "SELLER" used in controller if/else block.
+                    -->
+                    <select name="role" id="roleSelect" class="form-select" required>
+                        <option value="">-- Select Role --</option>
+                        <option value="CUSTOMER">Customer (Buyer)</option>
+                        <option value="SELLER">Seller</option>
+                    </select>
+                </div>
+                <div class="invalid-feedback">Please select a role to continue.</div>
+            </div>
+
+            <!-- ── Section 2: Personal Info ── -->
+            <div class="section-title mt-4">
+                <span class="step-badge">2</span> Personal Information
+            </div>
+
+            <!-- name → @RequestParam String name -->
+            <div class="mb-3">
+                <label for="name" class="form-label">Full Name</label>
+                <div class="input-wrap">
+                    <i class="bi bi-person field-icon"></i>
+                    <input type="text" id="name" name="name" class="form-control"
+                           placeholder="John Doe" autocomplete="name" required>
+                </div>
+                <div class="invalid-feedback">Full name is required.</div>
+            </div>
+
+            <!-- nic → @RequestParam String nic -->
+            <div class="mb-3">
+                <label for="nic" class="form-label">NIC</label>
+                <div class="input-wrap">
+                    <i class="bi bi-card-text field-icon"></i>
+                    <input type="text" id="nic" name="nic" class="form-control"
+                           placeholder="123456789V" required>
+                </div>
+                <div class="invalid-feedback">NIC is required.</div>
+            </div>
+
+            <!-- email → @RequestParam String email -->
+            <div class="mb-3">
+                <label for="email" class="form-label">Email Address</label>
+                <div class="input-wrap">
+                    <i class="bi bi-envelope field-icon"></i>
+                    <input type="email" id="email" name="email" class="form-control"
+                           placeholder="you@example.com" autocomplete="email" required>
+                </div>
+                <div class="invalid-feedback">A valid email is required.</div>
+            </div>
+
+            <!-- phone → @RequestParam String phone (optional in controller) -->
+            <div class="mb-3">
+                <label for="phone" class="form-label">Phone <span class="text-muted fw-normal">(optional)</span></label>
+                <div class="input-wrap">
+                    <i class="bi bi-telephone field-icon"></i>
+                    <input type="tel" id="phone" name="phone" class="form-control"
+                           placeholder="+94 77 000 0000" autocomplete="tel">
+                </div>
+            </div>
+
+            <!-- address → @RequestParam String address (optional in controller) -->
+            <div class="mb-3">
+                <label for="address" class="form-label">Address <span class="text-muted fw-normal">(optional)</span></label>
+                <div class="input-wrap">
+                    <i class="bi bi-geo-alt field-icon"></i>
+                    <input type="text" id="address" name="address" class="form-control"
+                           placeholder="No. 1, Main Street, Colombo" autocomplete="street-address">
+                </div>
+            </div>
+
+            <!-- password → @RequestParam String password -->
+            <div class="mb-4">
+                <label for="password" class="form-label">Password</label>
+                <div class="input-wrap">
+                    <i class="bi bi-lock field-icon"></i>
+                    <input type="password" id="password" name="password"
+                           class="form-control has-toggle"
+                           placeholder="Min. 8 characters"
+                           autocomplete="new-password" required minlength="8">
+                    <button type="button" class="toggle-password" id="togglePassword" aria-label="Toggle password">
+                        <i class="bi bi-eye" id="toggleIcon"></i>
+                    </button>
+                </div>
+                <div class="invalid-feedback">Password must be at least 8 characters.</div>
+                <!-- Password strength bar -->
+                <div class="mt-2">
+                    <div class="progress" style="height:4px;border-radius:2px;">
+                        <div id="strengthBar" class="progress-bar" style="width:0%;transition:width .3s,background .3s;border-radius:2px;"></div>
+                    </div>
+                    <small id="strengthLabel" class="text-muted" style="font-size:0.75rem;"></small>
+                </div>
+            </div>
+
+            <!-- ── Section 3a: SELLER fields ── -->
+            <!--
+                sellerType, companyName, registrationNumber are NOT currently read by
+                the @PostMapping. Add @RequestParam(required=false) String sellerType etc.
+                to the controller to persist them. Fields are included here ready to use.
+            -->
+            <div id="sellerFields" class="extra-panel mb-4" style="display:none;">
+                <div class="section-title">
+                    <span class="step-badge">3</span> Seller Details
+                </div>
+
+                <div class="mb-3">
+                    <label for="sellerType" class="form-label">Seller Type</label>
+                    <div class="input-wrap">
+                        <i class="bi bi-shop field-icon"></i>
+                        <select name="sellerType" id="sellerType" class="form-select">
+                            <option value="PRIVATE">Private Individual</option>
+                            <option value="COMPANY">Company / Agency</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Company sub-fields — shown only when sellerType = COMPANY -->
+                <div id="companyFields" style="display:none;">
+                    <div class="mb-3">
+                        <label for="companyName" class="form-label">Company Name</label>
+                        <div class="input-wrap">
+                            <i class="bi bi-building field-icon"></i>
+                            <input type="text" id="companyName" name="companyName"
+                                   class="form-control" placeholder="ABC Properties Ltd.">
+                        </div>
+                    </div>
+                    <div class="mb-0">
+                        <label for="registrationNumber" class="form-label">Registration Number</label>
+                        <div class="input-wrap">
+                            <i class="bi bi-hash field-icon"></i>
+                            <input type="text" id="registrationNumber" name="registrationNumber"
+                                   class="form-control" placeholder="PV/00000">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Section 3b: CUSTOMER fields ── -->
+            <!--
+                budgetMin, budgetMax, preferredLocation are NOT currently read by
+                the @PostMapping. Add @RequestParam(required=false) to controller to persist.
+            -->
+            <div id="customerFields" class="extra-panel mb-4" style="display:none;">
+                <div class="section-title">
+                    <span class="step-badge">3</span> Your Preferences
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label for="budgetMin" class="form-label">Min Budget (LKR)</label>
+                        <div class="input-wrap">
+                            <i class="bi bi-currency-exchange field-icon"></i>
+                            <input type="number" id="budgetMin" name="budgetMin"
+                                   class="form-control" placeholder="500,000" min="0">
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <label for="budgetMax" class="form-label">Max Budget (LKR)</label>
+                        <div class="input-wrap">
+                            <i class="bi bi-currency-exchange field-icon"></i>
+                            <input type="number" id="budgetMax" name="budgetMax"
+                                   class="form-control" placeholder="5,000,000" min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-0">
+                    <label for="preferredLocation" class="form-label">Preferred Location</label>
+                    <div class="input-wrap">
+                        <i class="bi bi-geo field-icon"></i>
+                        <input type="text" id="preferredLocation" name="preferredLocation"
+                               class="form-control" placeholder="Colombo, Gampaha…">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit button -->
+            <button type="submit" class="btn btn-register" id="submitBtn">
+                <span id="btnText">Create Account <i class="bi bi-arrow-right ms-2"></i></span>
+                <span id="btnSpinner" class="d-none">
+                    <span class="spinner-border me-2" role="status" aria-hidden="true"></span>
+                    Creating account…
+                </span>
+            </button>
+        </form>
+
+        <!-- Login link → @GetMapping("/login") -->
+        <div class="mt-4 text-center">
+            <p class="text-muted small mb-0">
+                Already have an account?
+                <a th:href="@{/login}" href="/login" class="text-primary fw-bold text-decoration-none">Sign In</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // ── Role selector — show/hide SELLER or CUSTOMER panels ────────────────
+    document.getElementById('roleSelect').addEventListener('change', function () {
+        const role = this.value;
+        document.getElementById('sellerFields').style.display   = role === 'SELLER'   ? 'block' : 'none';
+        document.getElementById('customerFields').style.display = role === 'CUSTOMER' ? 'block' : 'none';
+    });
+
+    // ── Seller type — show/hide company sub-fields ──────────────────────────
+    document.getElementById('sellerType').addEventListener('change', function () {
+        document.getElementById('companyFields').style.display =
+            this.value === 'COMPANY' ? 'block' : 'none';
+    });
+
+    // ── Password visibility toggle ──────────────────────────────────────────
+    document.getElementById('togglePassword').addEventListener('click', function () {
+        const pwd  = document.getElementById('password');
+        const icon = document.getElementById('toggleIcon');
+        const show = pwd.type === 'password';
+        pwd.type     = show ? 'text' : 'password';
+        icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+    });
+
+    // ── Password strength meter ─────────────────────────────────────────────
+    document.getElementById('password').addEventListener('input', function () {
+        const val = this.value;
+        const bar  = document.getElementById('strengthBar');
+        const label = document.getElementById('strengthLabel');
+
+        let score = 0;
+        if (val.length >= 8)              score++;
+        if (/[A-Z]/.test(val))            score++;
+        if (/[0-9]/.test(val))            score++;
+        if (/[^A-Za-z0-9]/.test(val))    score++;
+
+        const levels = [
+            { pct: '0%',   color: '',          text: '' },
+            { pct: '25%',  color: '#ef4444',   text: 'Weak' },
+            { pct: '50%',  color: '#f97316',   text: 'Fair' },
+            { pct: '75%',  color: '#eab308',   text: 'Good' },
+            { pct: '100%', color: '#22c55e',   text: 'Strong' },
+        ];
+        const { pct, color, text } = levels[score];
+        bar.style.width      = pct;
+        bar.style.background = color;
+        label.textContent    = text;
+        label.style.color    = color;
+    });
+
+    // ── Client-side validation + loading state ──────────────────────────────
+    document.getElementById('registerForm').addEventListener('submit', function (e) {
+        if (!this.checkValidity()) {
+            e.preventDefault();
+            this.classList.add('was-validated');
+            return;
+        }
+
+        // Additional check: role must be selected
+        if (!document.getElementById('roleSelect').value) {
+            e.preventDefault();
+            this.classList.add('was-validated');
+            return;
+        }
+
+        // Show loading state
+        document.getElementById('btnText').classList.add('d-none');
+        document.getElementById('btnSpinner').classList.remove('d-none');
+        document.getElementById('submitBtn').disabled = true;
+    });
+
+    // ── Auto-dismiss alerts after 5 s ──────────────────────────────────────
+    document.querySelectorAll('.alert').forEach(alert => {
+        setTimeout(() => {
+            alert.style.transition = 'opacity 0.5s';
+            alert.style.opacity = '0';
+            setTimeout(() => alert.remove(), 500);
+        }, 5000);
+    });
+</script>
+</body>
+</html>
